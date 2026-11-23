@@ -1,29 +1,48 @@
 /* ============================================================
    放射線技師クイズ — アプリ本体
    ・出題（カテゴリ／難易度／ランダム／今日の10問／復習）
-   ・正誤と解説の表示
+   ・正誤と解説（やさしい解説＋くわしい解説＋用語）
+   ・「💡 ヒント」で答える前に考え方を見る
+   ・学ぶモード（11単元の入門ガイド・図・用語ミニ辞典）
    ・localStorage への進捗保存（正答率・解いた数・間違えた問題・続き）
    ============================================================ */
 (function () {
   'use strict';
 
   var DB = window.QUIZ_DATA;
+  var HELP = window.QUIZ_HELP || {};
+  var GLOSS = window.QUIZ_GLOSSARY || [];
+  var LEARN = window.LEARN_DATA || { units: [], figures: {} };
+
   var CAT = {};
   var DIFF = {};
   var BY_ID = {};
+  var UNIT_CAT = {};      /* カテゴリID → 単元番号（解説から学ぶへの導線） */
   DB.categories.forEach(function (c) { CAT[c.id] = c; });
   DB.difficulties.forEach(function (d) { DIFF[d.id] = d; });
   DB.questions.forEach(function (q) { BY_ID[q.id] = q; });
 
+  LEARN.units.forEach(function (u, i) {
+    (u.quizzes || []).forEach(function (qz) {
+      if (qz.cat && UNIT_CAT[qz.cat] === undefined) UNIT_CAT[qz.cat] = i;
+    });
+  });
+
   var KEY = 'radiation_quiz_v1';
   var GOAL = 10;
   var LETTERS = ['A', 'B', 'C', 'D'];
+  var MAX_TERMS = 4;
 
   var state = loadState();
   var quiz = null;
   var lastConfig = null;
+  var currentUnit = null;
 
   function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
 
   /* ---------------- 保存まわり ---------------- */
   function todayKey() {
@@ -105,8 +124,9 @@
   }
 
   function show(name) {
-    ['home', 'quiz', 'result'].forEach(function (n) {
-      $('screen-' + n).hidden = (n !== name);
+    ['home', 'learn', 'unit', 'quiz', 'result'].forEach(function (n) {
+      var el = $('screen-' + n);
+      if (el) el.hidden = (n !== name);
     });
   }
 
@@ -222,6 +242,20 @@
     $('tagDiff').textContent = DIFF[q.diff].name;
     $('qText').textContent = q.q;
 
+    /* ヒント（答える前だけ） */
+    var help = HELP[q.id] || {};
+    var hintBox = $('hintBox');
+    hintBox.hidden = true;
+    hintBox.className = 'hint-box';
+    $('hintText').textContent = help.hint || '';
+    if (help.hint) {
+      $('btnHint').hidden = false;
+      $('btnHint').textContent = '💡 ヒントを見る';
+      $('btnHint').setAttribute('aria-expanded', 'false');
+    } else {
+      $('btnHint').hidden = true;
+    }
+
     var box = $('choices');
     box.innerHTML = '';
     q.choices.forEach(function (text, i) {
@@ -246,9 +280,29 @@
 
     $('feedback').hidden = true;
     $('expText').textContent = '';
+    $('easyText').textContent = '';
     $('pointText').textContent = '';
     $('pointRow').hidden = true;
+    $('termsBox').hidden = true;
+    $('termsList').innerHTML = '';
+    $('expMore').open = false;
+    $('expMore').hidden = false;
+    $('easyWrap').hidden = false;
     $('btnNext').textContent = '次の問題へ';
+    $('btnLearnTopic').hidden = true;
+  }
+
+  /* 解説に出てくる用語を拾う（長い用語から優先、基本すぎる語は除く） */
+  function pickTerms(q) {
+    var help = HELP[q.id] || {};
+    var text = (q.exp || '') + ' ' + (help.easy || '') + ' ' + (q.point || '');
+    var found = [];
+    GLOSS.forEach(function (g) {
+      if (g.basic) return;
+      if (text.indexOf(g.t) !== -1) found.push(g);
+    });
+    found.sort(function (a, b) { return b.t.length - a.t.length; });
+    return found.slice(0, MAX_TERMS);
   }
 
   function answer(i) {
@@ -259,6 +313,7 @@
     ensureToday();
     var q = BY_ID[quiz.ids[quiz.pos]];
     var ok = (i === q.answer);
+    var help = HELP[q.id] || {};
 
     var st = stat(q.id);
     st.seen += 1;
@@ -284,12 +339,50 @@
     txt.textContent = ok ? '正解！' : '不正解 — 正解は「' + q.choices[q.answer] + '」';
     v.appendChild(txt);
 
+    /* やさしい解説 → くわしい解説 → ポイント → 用語 */
+    if (help.easy) {
+      $('easyWrap').hidden = false;
+      $('easyText').textContent = help.easy;
+    } else {
+      $('easyWrap').hidden = true;
+    }
     $('expText').textContent = q.exp;
+    $('expMore').open = !help.easy;     /* やさしい解説が無い問題は詳しい解説を開いておく */
+
+    var terms = pickTerms(q);
+    var tl = $('termsList');
+    tl.innerHTML = '';
+    if (terms.length) {
+      terms.forEach(function (g) {
+        var li = document.createElement('li');
+        var b = document.createElement('b');
+        b.textContent = g.t;
+        var s = document.createElement('span');
+        s.textContent = g.d;
+        li.appendChild(b);
+        li.appendChild(s);
+        tl.appendChild(li);
+      });
+      $('termsBox').hidden = false;
+    } else {
+      $('termsBox').hidden = true;
+    }
+
     if (q.point) {
       $('pointText').textContent = q.point;
       $('pointRow').hidden = false;
     } else {
       $('pointRow').hidden = true;
+    }
+
+    /* この問題の範囲を学ぶ */
+    var uIdx = UNIT_CAT[q.cat];
+    if (uIdx !== undefined) {
+      $('btnLearnTopic').hidden = false;
+      $('btnLearnTopic').setAttribute('data-unit', String(uIdx));
+      $('btnLearnTopic').textContent = '📖 「' + LEARN.units[uIdx].title + '」を学ぶ';
+    } else {
+      $('btnLearnTopic').hidden = true;
     }
 
     $('feedback').hidden = false;
@@ -331,10 +424,10 @@
   /* ---------------- 結果 ---------------- */
   function resultMessage(acc, total) {
     if (total === 0) return '';
-    if (acc === 100) return '全問正解です。この調子で、解説の「なぜ」まで說明できるか確かめてみましょう。';
+    if (acc === 100) return '全問正解です。この調子で、解説の「なぜ」まで説明できるか確かめてみましょう。';
     if (acc >= 80) return 'よくできています。間違えた問題は、解説を読んで理由まで押さえると定着します。';
     if (acc >= 50) return '半分は取れています。間違えた問題を復習モードで解き直すと、次の正答率が上がります。';
-    return 'まずは解説を読んで「なぜそうなるか」をつかみましょう。復習モードでもう一度解くと効果的です。';
+    return 'まずは解説を読んで「なぜそうなるか」をつかみましょう。学ぶモードで基礎から読むと、次がぐっと楽になります。';
   }
 
   function showResult() {
@@ -403,12 +496,175 @@
     startQuiz(ids, 'difficulty', '難易度：' + DIFF[id].name);
   }
 
+  /* ---------------- 学ぶモード ---------------- */
+  function renderLearn() {
+    $('learnIntro').textContent = LEARN.intro || '';
+    $('learnCount').textContent = '全' + LEARN.units.length + '単元';
+
+    var html = '';
+    LEARN.units.forEach(function (u, i) {
+      var nq = 0;
+      (u.quizzes || []).forEach(function (qz) {
+        if (qz.cat) nq += DB.questions.filter(function (q) {
+          return q.cat === qz.cat && (!qz.diffs || qz.diffs.indexOf(q.diff) !== -1);
+        }).length;
+      });
+      html += '<button type="button" class="unit-row" data-unit="' + i + '">' +
+        '<span class="unit-no">' + u.no + '</span>' +
+        '<span class="unit-row-main">' +
+          '<span class="unit-row-title">' + esc(u.title) + '</span>' +
+          '<span class="unit-row-lead">' + esc(u.lead) + '</span>' +
+          '<span class="unit-row-meta">' +
+            (u.sections && u.sections.length ? u.sections.length + 'つの見出し' : '') +
+            (nq ? ' ・ 練習問題 ' + nq + '問' : '') +
+          '</span>' +
+        '</span>' +
+        '<span class="chev">›</span>' +
+      '</button>';
+    });
+    $('unitList').innerHTML = html;
+    renderGlossary('');
+  }
+
+  function renderGlossary(filter) {
+    var f = (filter || '').trim();
+    var list = $('glossaryList');
+    var shown = 0;
+    var html = '';
+    GLOSS.forEach(function (g) {
+      if (f && g.t.indexOf(f) === -1 && g.d.indexOf(f) === -1) return;
+      shown += 1;
+      html += '<details class="gloss-item"><summary>' + esc(g.t) + '</summary>' +
+        '<p>' + esc(g.d) + '</p></details>';
+    });
+    list.innerHTML = html || '<p class="gloss-empty">見つかりませんでした。</p>';
+    $('glossaryCount').textContent = shown + ' / ' + GLOSS.length + '語';
+  }
+
+  function unitQuizIds(spec) {
+    if (spec.ids && spec.ids.length) return shuffle(spec.ids.slice());
+    if (spec.cat) {
+      return shuffle(DB.questions.filter(function (q) {
+        if (q.cat !== spec.cat) return false;
+        if (!spec.diffs || spec.diffs.indexOf(q.diff) !== -1) return true;
+        return false;
+      }).map(function (q) { return q.id; }));
+    }
+    return [];
+  }
+
+  function openUnit(i) {
+    var u = LEARN.units[i];
+    if (!u) return;
+    currentUnit = i;
+    $('unitCrumb').textContent = '学ぶ';
+    $('unitNo').textContent = String(u.no);
+
+    var html = '';
+    html += '<header class="unit-head">' +
+      '<p class="unit-eyebrow">単元 ' + u.no + '</p>' +
+      '<h1 class="unit-title">' + esc(u.title) + '</h1>' +
+      '<p class="unit-lead">' + esc(u.lead) + '</p>' +
+      (u.terms && u.terms.length
+        ? '<div class="unit-tags">' + u.terms.map(function (t) {
+            return '<span class="tag">' + esc(t) + '</span>';
+          }).join('') + '</div>'
+        : '') +
+    '</header>';
+
+    (u.sections || []).forEach(function (s) {
+      html += '<section class="unit-sec">';
+      if (s.h) html += '<h2 class="unit-h2">' + esc(s.h) + '</h2>';
+      (s.p || []).forEach(function (p) {
+        html += '<p class="unit-p">' + esc(p) + '</p>';
+      });
+      if (s.list) {
+        html += '<ul class="unit-list-bullet">' + s.list.map(function (li) {
+          return '<li>' + esc(li) + '</li>';
+        }).join('') + '</ul>';
+      }
+      if (s.table) {
+        html += '<div class="table-wrap"><table class="unit-table"><thead><tr>' +
+          s.table.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          s.table.rows.map(function (r) {
+            return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+          }).join('') +
+          '</tbody></table></div>';
+      }
+      if (s.fig && LEARN.figures && LEARN.figures[s.fig]) {
+        html += '<figure class="fig">' + LEARN.figures[s.fig] +
+          (s.cap ? '<figcaption>' + esc(s.cap) + '</figcaption>' : '') + '</figure>';
+      }
+      html += '</section>';
+    });
+
+    if (u.analogy) {
+      html += '<aside class="analogy"><p class="analogy-t">💡 ' + esc(u.analogy.t) + '</p>' +
+        '<p class="analogy-p">' + esc(u.analogy.p) + '</p></aside>';
+    }
+
+    if (u.keys && u.keys.length) {
+      html += '<section class="keys"><h2 class="keys-title">ここだけ覚えよう</h2><ul>' +
+        u.keys.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') +
+        '</ul></section>';
+    }
+
+    var quizzes = (u.quizzes || []).map(function (qz, qi) {
+      var n = (qz.mode === 'random') ? Math.min(20, DB.questions.length) : unitQuizIds(qz).length;
+      if (!n) return '';
+      return '<button type="button" class="btn btn-primary unit-quiz" data-quiz-i="' + qi + '">' +
+        esc(qz.label) + '（' + n + '問）</button>';
+    }).join('');
+    if (quizzes) {
+      html += '<section class="unit-cta"><h2 class="h2">問題で確かめる</h2>' + quizzes + '</section>';
+    }
+
+    var prev = i > 0 ? '<button type="button" class="btn btn-ghost unit-nav" data-nav="' + (i - 1) + '">← 前の単元</button>' : '';
+    var nextU = i < LEARN.units.length - 1
+      ? '<button type="button" class="btn btn-ghost unit-nav" data-nav="' + (i + 1) + '">次の単元 →</button>' : '';
+    html += '<nav class="unit-nav-row">' + prev + nextU + '</nav>';
+
+    $('unitBody').innerHTML = html;
+
+    /* 単元内の問題ボタン */
+    var qbtns = $('unitBody').querySelectorAll('.unit-quiz');
+    for (var k = 0; k < qbtns.length; k++) {
+      qbtns[k].addEventListener('click', function () {
+        var u2 = LEARN.units[currentUnit];
+        var spec = u2 && u2.quizzes ? u2.quizzes[Number(this.getAttribute('data-quiz-i'))] : null;
+        if (!spec) return;
+        if (spec.mode === 'random') { startRandom(); return; }
+        var ids = unitQuizIds(spec);
+        if (!ids.length) return;
+        startQuiz(ids, 'unit', '単元' + u2.no + '：' + u2.title);
+      });
+    }
+    var navs = $('unitBody').querySelectorAll('.unit-nav');
+    for (var n = 0; n < navs.length; n++) {
+      navs[n].addEventListener('click', function () {
+        openUnit(Number(this.getAttribute('data-nav')));
+        window.scrollTo(0, 0);
+      });
+    }
+
+    show('unit');
+    window.scrollTo(0, 0);
+  }
+
+  function openLearn() {
+    renderLearn();
+    show('learn');
+    window.scrollTo(0, 0);
+  }
+
   /* ---------------- イベント ---------------- */
   function bind() {
     $('btnDaily').addEventListener('click', startDaily);
     $('btnRandom').addEventListener('click', startRandom);
     $('btnReview').addEventListener('click', startReview);
     $('resumeCard').addEventListener('click', resumeQuiz);
+    $('learnCard').addEventListener('click', openLearn);
 
     $('catList').addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-cat]') : null;
@@ -422,10 +678,42 @@
       startDifficulty(btn.getAttribute('data-diff'));
     });
 
+    $('btnLearnBack').addEventListener('click', function () {
+      show('home');
+      renderHome();
+      window.scrollTo(0, 0);
+    });
+
+    $('unitList').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-unit]') : null;
+      if (!btn) return;
+      openUnit(Number(btn.getAttribute('data-unit')));
+    });
+
+    $('glossarySearch').addEventListener('input', function () {
+      renderGlossary(this.value);
+    });
+
+    $('btnUnitBack').addEventListener('click', openLearn);
+
     $('btnQuit').addEventListener('click', function () {
       show('home');
       renderHome();
       window.scrollTo(0, 0);
+    });
+
+    $('btnHint').addEventListener('click', function () {
+      if (this.hidden) return;
+      var box = $('hintBox');
+      var open = box.hidden;
+      box.hidden = !open;
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+      this.textContent = open ? '💡 ヒントを閉じる' : '💡 ヒントを見る';
+    });
+
+    $('btnLearnTopic').addEventListener('click', function () {
+      var i = Number(this.getAttribute('data-unit'));
+      if (!isNaN(i)) openUnit(i);
     });
 
     $('btnNext').addEventListener('click', next);
@@ -435,6 +723,8 @@
       renderHome();
       window.scrollTo(0, 0);
     });
+
+    $('btnResultLearn').addEventListener('click', openLearn);
 
     $('btnResultReview').addEventListener('click', startReview);
 

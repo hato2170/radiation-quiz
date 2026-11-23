@@ -5,3 +5,5 @@ test_resume.py
 shots-alt/
 test_alt.py
 shots-cf/
+shots-learn/
+test_learn.py
