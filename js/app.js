@@ -133,6 +133,11 @@
   /* ---------------- ホーム ---------------- */
   function renderHome() {
     ensureToday();
+    // ヘッダの問題数は固定文字にせず、問題データから出す（問題を増減しても表示がズレない）
+    var headSub = $('headSub');
+    if (headSub) {
+      headSub.textContent = '全' + DB.questions.length + '問・' + ((DB.categories && DB.categories.length) ? DB.categories.length : 7) + 'カテゴリ・3段階';
+    }
     var t = state.today;
     $('goalNow').textContent = String(Math.min(t.answered, GOAL));
     $('goalMax').textContent = String(GOAL);

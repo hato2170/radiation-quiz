@@ -1,0 +1,6 @@
+# Cloudflare Pages の /hub は存在しないパスなので、SPAフォールバックで
+# index.html（クイズのトップ）が200で返ってしまっていた（Render側は404で不整合）。
+# まとめサイトの正しいURLへ301で送る。
+/hub        https://future-kitasato-ai-gemini.onrender.com/hub  301
+/hub/       https://future-kitasato-ai-gemini.onrender.com/hub  301
+/hub.html   https://future-kitasato-ai-gemini.onrender.com/hub  301
