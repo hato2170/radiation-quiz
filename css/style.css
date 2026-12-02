@@ -470,6 +470,14 @@ button {
   background: linear-gradient(180deg, #f2f8f6 0%, #e8f2ef 100%);
 }
 .learn-card:active { background: #e2efeb; }
+
+a.learn-card { text-decoration: none; color: inherit; }
+a.learn-card .learn-card-sub { color: #4d6b64; }
+.imaging-card {
+  background: #ffffff;
+  border-color: #d7e4df;
+  box-shadow: 0 1px 2px rgba(20, 40, 35, .04), inset 3px 0 0 -1px #16705f;
+}
 .learn-card-ico { font-size: 24px; line-height: 1; }
 .learn-card-main { flex: 1; min-width: 0; display: block; }
 .learn-card-title {

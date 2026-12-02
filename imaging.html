@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>CT・MRI画像の見方｜放射線技師クイズ</title>
+<meta name="description" content="CT・MRI（T1強調・T2強調）の白黒のちがいを、脳と胸の輪切り図で見くらべる。断面の向きとR/Lのルール、読影ミニクイズつき。">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/imaging.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316705f'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3ER%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="quiz-top img-top">
+  <a id="btnBack" class="icon-btn" href="index.html" aria-label="クイズのホームに戻る">←</a>
+  <div class="quiz-top-mid">
+    <span class="quiz-label">放射線技師クイズ</span>
+    <span class="quiz-count">🩻 CT・MRI画像の見方</span>
+  </div>
+</div>
+
+<main class="wrap img-wrap">
+
+  <header class="img-head">
+    <h1 class="img-title">CT・MRIの画像、<br>見ればわかる。</h1>
+    <p class="img-lead">同じ体の輪切りでも、CTとMRI、MRIのT1とT2では<b>白黒がぜんぜんちがう</b>。
+      まずはボタンで切りかえて、色の変わり方を見てみよう。</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="学ぶ内容">
+    <button class="tab is-on" data-tab="view" role="tab" aria-selected="true">① 白黒くらべ</button>
+    <button class="tab" data-tab="guide" role="tab" aria-selected="false">② 断面ガイド</button>
+    <button class="tab" data-tab="quiz" role="tab" aria-selected="false">③ 読影クイズ</button>
+  </div>
+
+  <!-- ================= ① 白黒比較ビューア ================= -->
+  <section id="panel-view" class="img-panel" role="tabpanel" aria-label="白黒くらべ">
+    <h2 class="h2">① CT / MRI T1 / MRI T2 を見くらべる</h2>
+    <p class="img-note">ボタンを押すと、画像の白黒がその場で変わります。画像の中の組織をタップすると、なぜその色になるのかが出ます。</p>
+
+    <div class="modes" role="group" aria-label="撮影の種類">
+      <button class="mode-btn is-on" data-mode="ct" aria-pressed="true">CT<span>骨が真っ白</span></button>
+      <button class="mode-btn" data-mode="t1" aria-pressed="false">MRI T1<span>脂肪が明るい</span></button>
+      <button class="mode-btn" data-mode="t2" aria-pressed="false">MRI T2<span>水が白く光る</span></button>
+    </div>
+
+    <div class="seg" role="group" aria-label="見る部位">
+      <button class="seg-btn is-on" data-kind="brain" aria-pressed="true">🧠 脳の輪切り</button>
+      <button class="seg-btn" data-kind="chest" aria-pressed="false">🫁 胸の輪切り</button>
+    </div>
+
+    <figure class="viewer">
+      <div id="sliceBox" class="slice-box"></div>
+      <figcaption id="sliceCap" class="slice-cap"></figcaption>
+    </figure>
+
+    <div class="sample-row">
+      <button id="btnSample" class="sample-btn" aria-pressed="false">＋ 出血サンプルを出す</button>
+    </div>
+
+    <div id="tissueInfo" class="tissue-info" aria-live="polite">
+      <p class="ti-empty">画像の組織（または下のチップ）をタップすると、色の理由が出ます。</p>
+    </div>
+
+    <div id="chips" class="chips" aria-label="組織を選ぶ"></div>
+
+    <details class="cheat">
+      <summary>📋 白黒の早見表を見る</summary>
+      <div id="cheatTable" class="cheat-inner"></div>
+    </details>
+
+    <div class="why-box">
+      <p class="why-title">💡 なぜ白黒が変わるの？</p>
+      <p class="why-p"><b>CT</b>はX線の<b>吸われやすさ</b>で決まる。骨はよく吸うので白、空気はほとんど吸わないので黒、水や脂肪はその間。<br>
+        <b>MRI</b>は水素（プロトン）の量と性質で決まる。骨は水素がほとんどないので黒。<b>T1</b>は脂肪が明るく水が暗い、<b>T2</b>は水が白く光る — ここが逆なのが大事。</p>
+    </div>
+  </section>
+
+  <!-- ================= ② 断面ガイド ================= -->
+  <section id="panel-guide" class="img-panel" role="tabpanel" aria-label="断面ガイド" hidden>
+    <h2 class="h2">② 断面の向きと R / L のルール</h2>
+    <p class="img-note">画像の左上などにある <b>R</b> は「患者さんの右」。左右をまちがえると病変の場所を読みちがえるので、最初にマーカーを見るくせをつけよう。</p>
+
+    <div class="guide-tabs" role="group" aria-label="断面の種類">
+      <button class="guide-btn is-on" data-plane="axial" aria-pressed="true">横断像<span>輪切り</span></button>
+      <button class="guide-btn" data-plane="coronal" aria-pressed="false">冠状断<span>正面</span></button>
+      <button class="guide-btn" data-plane="sagittal" aria-pressed="false">矢状断<span>横から</span></button>
+    </div>
+
+    <figure class="viewer guide-viewer">
+      <div id="guideBox" class="slice-box guide-box"></div>
+      <figcaption id="guideCap" class="slice-cap"></figcaption>
+    </figure>
+
+    <div id="guideText" class="guide-text" aria-live="polite"></div>
+
+    <div class="rl-box">
+      <p class="rl-title">🧭 R / L マーカーのきまり</p>
+      <ul class="rl-list">
+        <li><b>R</b>＝患者さんの<b>右</b>、<b>L</b>＝患者さんの<b>左</b>。見ている人の左右ではない。</li>
+        <li>横断像は<b>足側から見上げる</b>ので、画面の左が患者さんの右になる。</li>
+        <li>冠状断は正面から向かい合うので、こちらも画面の左が患者さんの右。</li>
+        <li>矢状断は横から見るので、ふつうは<b>顔が左・背中が右</b>に描かれる。</li>
+      </ul>
+    </div>
+
+    <div class="why-box">
+      <p class="why-title">📐 3つの断面のよび方</p>
+      <p class="why-p"><b>横断（アキシャル）</b>＝体を上下に輪切り。<b>冠状（コロナル）</b>＝前と後ろに切り分ける（正面から見た断面）。<b>矢状（サジタル）</b>＝左右に切り分ける（横から見た断面）。名前は「切り方の向き」を表している。</p>
+    </div>
+  </section>
+
+  <!-- ================= ③ 読影クイズ ================= -->
+  <section id="panel-quiz" class="img-panel" role="tabpanel" aria-label="読影クイズ" hidden>
+    <h2 class="h2">③ 読影ミニクイズ</h2>
+
+    <div id="quizPlay">
+      <div class="quiz-head">
+        <span id="qProg" class="quiz-prog">1 / 12</span>
+        <span id="qScore" class="quiz-score2">0点</span>
+      </div>
+      <div class="bar bar-thin q-bar"><i id="qBar" style="width:0%"></i></div>
+
+      <figure class="viewer quiz-viewer">
+        <div id="qImage" class="slice-box quiz-img"></div>
+      </figure>
+
+      <p id="qText" class="q-text2"></p>
+      <div id="qChoices" class="choices"></div>
+
+      <div id="qFeedback" class="feedback" hidden>
+        <div id="qVerdict" class="verdict"></div>
+        <div class="exp"><p id="qExp" class="exp-text easy"></p></div>
+        <button id="qNext" class="btn btn-primary">次の問題へ</button>
+      </div>
+    </div>
+
+    <div id="quizResult" class="quiz-result" hidden>
+      <p class="result-label">読影ミニクイズ 結果</p>
+      <div class="score"><b id="rScore">0</b><span id="rTotal">/ 12</span></div>
+      <p id="rMsg" class="result-msg"></p>
+      <p id="rBest" class="r-best"></p>
+      <div class="actions">
+        <button id="btnRetry" class="btn btn-primary">もう一度挑戦</button>
+        <button id="btnToGuide" class="btn btn-ghost">② 断面ガイドを見る</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="img-foot">
+    <a href="index.html">← クイズのホーム</a>
+    <span>・</span>
+    <a href="https://future-kitasato-ai-gemini.onrender.com/hub">🧭 北里＆放射線のまとめ（/hub）</a>
+  </nav>
+
+</main>
+
+<script src="js/imaging.js"></script>
+</body>
+</html>

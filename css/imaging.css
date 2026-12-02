@@ -1,0 +1,448 @@
+/* ============================================================
+   CT・MRI画像の見方 — imaging.html 用
+   既存の style.css（白基調＋深い青緑）に合わせる
+   スマホ最優先（390×844）
+   ============================================================ */
+
+.img-wrap { padding-top: 6px; }
+
+.img-head { padding: 4px 0 14px; }
+.img-title {
+  margin: 0 0 10px;
+  font-size: 25px;
+  line-height: 1.32;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.img-lead {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.img-lead b { color: var(--accent-deep); }
+
+.img-note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+.img-note b { color: var(--accent-deep); }
+
+/* ---------- タブ ---------- */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 20px;
+  background: #eef2f0;
+  border-radius: 14px;
+}
+.tab {
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.tab.is-on {
+  background: var(--card);
+  color: var(--accent-deep);
+  box-shadow: 0 1px 3px rgba(20, 40, 35, .1);
+}
+
+.img-panel { padding-bottom: 10px; }
+
+/* ---------- 撮影モード切替 ---------- */
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.mode-btn {
+  min-width: 0;
+  padding: 10px 4px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.mode-btn span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: -.01em;
+}
+.mode-btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.mode-btn.is-on span { color: var(--accent-deep); }
+
+/* ---------- 部位切替 ---------- */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.seg-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.seg-btn.is-on {
+  border-color: #cfe3dd;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+/* ---------- 画像 ---------- */
+.viewer {
+  margin: 0 0 12px;
+  padding: 8px;
+  background: #0b0d0d;
+  border: 1px solid #0b0d0d;
+  border-radius: 16px;
+}
+.slice-box { width: 100%; }
+.slice-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.slice-svg .tissue { cursor: pointer; }
+.slice-svg .tissue > * { transition: fill .25s ease; }
+.slice-svg .tissue.sel > * {
+  stroke: #ff9500;
+  stroke-width: 3;
+}
+.slice-svg text { font-family: inherit; pointer-events: none; }
+
+.slice-cap {
+  margin: 8px 4px 2px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #a9b6b2;
+}
+
+/* ---------- サンプル・チップ ---------- */
+.sample-row { margin-bottom: 10px; }
+.sample-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px dashed #b9d4cc;
+  border-radius: 12px;
+  background: #f4f9f7;
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sample-btn[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.chip {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+/* ---------- 組織の解説 ---------- */
+.tissue-info {
+  min-height: 84px;
+  padding: 14px 15px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 13px;
+  background: var(--card);
+}
+.ti-empty {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--ink-3);
+}
+.ti-name {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent-deep);
+}
+.ti-look {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.ti-look b { color: var(--ink); }
+.ti-why {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #26302e;
+}
+
+/* ---------- 早見表 ---------- */
+.cheat {
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+}
+.cheat summary {
+  padding: 13px 15px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-deep);
+  cursor: pointer;
+  list-style: none;
+}
+.cheat summary::-webkit-details-marker { display: none; }
+.cheat summary::after { content: ' ＋'; color: var(--ink-3); }
+.cheat[open] summary::after { content: ' −'; }
+.cheat-inner { padding: 0 8px 10px; }
+
+.cheat-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+.cheat-table col.c1 { width: 24%; }
+.cheat-table col.c2, .cheat-table col.c3, .cheat-table col.c4 { width: 25.3%; }
+.cheat-table td { word-break: break-word; }
+.cheat-table th,
+.cheat-table td {
+  padding: 7px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.cheat-table th {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+.cheat-table tr:last-child td { border-bottom: none; }
+.cheat-table td:first-child { font-weight: 700; }
+.sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border: 1px solid #9aa5a1;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+/* ---------- なぜ？ ---------- */
+.why-box {
+  margin: 0 0 10px;
+  padding: 14px 15px;
+  border-radius: 13px;
+  background: #fff9ec;
+  border: 1px solid #f0e2c4;
+}
+.why-title {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #8a6d2f;
+}
+.why-p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #4a3d22;
+}
+.why-p b { color: #6d5320; }
+
+/* ---------- 断面ガイド ---------- */
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.guide-btn {
+  min-width: 0;
+  padding: 10px 4px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.guide-btn span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.guide-btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.guide-btn.is-on span { color: var(--accent-deep); }
+
+.guide-viewer { background: #fff; border-color: var(--line); }
+.guide-box .slice-svg { border-radius: 8px; }
+.guide-cap { color: var(--ink-2); }
+
+.guide-text {
+  margin-bottom: 16px;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+}
+.gt-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.gt-p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #26302e;
+}
+.gt-p b { color: var(--accent-deep); }
+
+.rl-box {
+  margin-bottom: 16px;
+  padding: 15px 16px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  border: 1px solid #cfe3dd;
+}
+.rl-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-deep);
+}
+.rl-list { margin: 0; padding-left: 1.1em; }
+.rl-list li {
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #1d3b34;
+}
+.rl-list li::marker { color: var(--accent); }
+.rl-list b { color: var(--accent-deep); }
+
+/* ---------- 読影クイズ ---------- */
+.quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.quiz-prog { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.quiz-score2 {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.q-bar { margin-bottom: 14px; }
+
+.quiz-viewer { margin-bottom: 14px; background: #0b0d0d; }
+.quiz-viewer .slice-svg { background: #f7faf9; }
+.quiz-img { max-width: 320px; margin: 0 auto; }
+.quiz-img .slice-svg .tissue { cursor: default; }
+
+.q-text2 {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+#qFeedback .exp { margin-bottom: 4px; }
+
+.quiz-result { text-align: center; padding-top: 14px; }
+.quiz-result .score { margin: 4px 0 10px; }
+.r-best {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* ---------- フッター ---------- */
+.img-foot {
+  margin: 30px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  text-align: center;
+  line-height: 1.9;
+}
+.img-foot a {
+  color: var(--accent-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ホームの導線カード（a.learn-card の基本裁定は style.css にあり） */
+.learn-card .chev { flex: 0 0 auto; }
+
+@media (min-width: 480px) {
+  .img-title { font-size: 29px; }
+  .tab { font-size: 13.5px; }
+  .mode-btn { font-size: 14px; }
+  .q-text2 { font-size: 18px; }
+}

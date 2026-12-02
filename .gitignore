@@ -9,3 +9,5 @@ shots-learn/
 test_learn.py
 shots-render/
 shots-cf-learn/
+test_imaging.py
+shots-imaging/
