@@ -12,3 +12,6 @@ shots-cf-learn/
 test_imaging.py
 shots-imaging/
 shots-imaging*/
+shots-spot/
+test_spot.py
+work/

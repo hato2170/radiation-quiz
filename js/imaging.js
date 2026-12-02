@@ -673,6 +673,208 @@
   }
 
   /* ============================================================
+     ④ 病気どこだ？クイズ
+     ============================================================ */
+  var SPOT = [
+    {
+      img: 'brain_ct_bleed.webp',
+      type: '脳のCT（輪切り）',
+      hint: '朝、急に頭が痛くなって運ばれてきた人の脳CTです。白く写っている異常はどこ？',
+      dx: '急性の脳出血（右の基底核）',
+      exp: 'できたばかりの血はタンパク質がぎゅっと濃く、X線をよく吸うので、CTではまわりより白く写ります。ここは右の基底核という脳の深いところ。急な頭痛や手足のまひの原因になります。時間がたつと色はだんだん暗くなっていきます。',
+      pts: [{ x: 0.39, y: 0.48, r: 0.075 }]
+    },
+    {
+      img: 'brain_ct_subdural.webp',
+      type: '脳のCT（輪切り）',
+      hint: '頭をぶつけた翌日の人の脳CTです。頭蓋骨の内側に沿って、白いものがたまっています。どこ？',
+      dx: '急性の硬膜下血腫（左の頭の横）',
+      exp: '頭蓋骨と脳の間にある静脈が切れて、血がたまった状態です。骨と脳のすき間はうすいので、血は骨の内側にぴったり沿って、三日月のような形に広がります。新しい血なのでCTでは白く、脳を内側へ押しています。頭をぶつけたあとは、この形をさがします。',
+      pts: [{ x: 0.242, y: 0.27, r: 0.07 }, { x: 0.232, y: 0.47, r: 0.075 }, { x: 0.252, y: 0.66, r: 0.07 }]
+    },
+    {
+      img: 'brain_t2_infarct.webp',
+      type: '脳のMRI（T2強調）',
+      hint: '言葉が出にくくなった人の脳MRIです。T2強調では水が白く光ります。いつもとちがう光り方はどこ？',
+      dx: '脳梗塞（左の大脳半球・側頭〜頭頂）',
+      exp: '血管がつまって脳の細胞に酸素と栄養が届かなくなると、細胞がむくんで水が増えます。T2強調は水を白く写すので、むくんだ部分が白くぼんやり光り、脳のしわ（すき間）の線も消えて見えます。CTだと最初は写りにくいので、MRIのT2が役に立ちます。',
+      pts: [{ x: 0.71, y: 0.50, r: 0.13 }, { x: 0.68, y: 0.30, r: 0.10 }, { x: 0.68, y: 0.72, r: 0.10 }]
+    },
+    {
+      img: 'brain_t2_tumor.webp',
+      type: '脳のMRI（T2強調）',
+      hint: '数週間、頭痛と吐き気が続く人の脳MRIです。丸いものと、そのまわりの白い広がりはどこ？',
+      dx: '脳腫瘍と、そのまわりの浮腫（右の前頭葉）',
+      exp: '腫瘍（できもの）のまわりでは、血管から水がしみ出して脳がむくみます（浮腫）。T2強調では水が白いので、浮腫は白く光り、腫瘍の本体はまわりと少しちがう灰色の丸として見えます。浮腫の白が「手のひらを広げた」ように広がるのが特徴です。',
+      pts: [{ x: 0.345, y: 0.325, r: 0.095 }, { x: 0.30, y: 0.48, r: 0.08 }]
+    },
+    {
+      img: 'chest_ct_effusion.webp',
+      type: '胸のCT（輪切り）',
+      hint: '熱と息苦しさが続く人の胸のCTです。肺のまわりに、空気（黒）でないものがたまっています。どこ？',
+      dx: '胸水（両側の胸に水がたまっている）',
+      exp: '肺は空気でいっぱいなので真っ黒。水は空気よりX線を吸うので灰色に見えます。胸に水がたまると、重力で下（背中側）からたまり、肺を押しつぶすので、背中側に灰色の帯ができます。骨（白）と空気（黒）の間の灰色、という見分け方が大事です。',
+      pts: [{ x: 0.29, y: 0.75, r: 0.075 }, { x: 0.73, y: 0.75, r: 0.075 }]
+    },
+    {
+      img: 'chest_ct_pneumonia.webp',
+      type: '胸のCT（輪切り）',
+      hint: '38度の熱と咳が3日続く人の胸のCTです。肺の一部が白くモヤモヤしています。どこ？',
+      dx: '肺炎（右の肺の下の方）',
+      exp: '肺の中の空気の部屋（肺胞）に、菌と戦うための膿や水がたまると、その部分は空気でなくなるので、真っ黒だった肺が白っぽくモヤっと写ります。白い中に黒い枝のような線が見えるのは、空気の通り道（気管支）が残っているからです。',
+      pts: [{ x: 0.27, y: 0.60, r: 0.10 }]
+    },
+    {
+      img: 'chest_ct_pneumothorax.webp',
+      type: '胸のCT（輪切り）',
+      hint: '突然、息が苦しくなったやせ型の人の胸のCTです。片側の肺がしぼんでいます。異常はどこ？',
+      dx: '気胸（右の胸にもれた空気がたまっている）',
+      exp: '肺に穴があいて、肺の中の空気が胸の中にもれてしまう病気です。もれた空気は肺の外側にたまり、肺を内側に押しつぶすので、肺がしぼみます。もれた空気の部分は「血管の線がない真っ黒」、しぼんだ肺は「線のある黒」なので、境目の線（胸膜のライン）を見つけるのがコツです。',
+      pts: [{ x: 0.21, y: 0.50, r: 0.11 }, { x: 0.22, y: 0.33, r: 0.08 }]
+    },
+    {
+      img: 'chest_ct.webp',
+      type: '胸のCT（輪切り）',
+      hint: '健康診断で撮った人の胸のCTです。さて、異常はある？',
+      dx: '異常なし（正常な胸のCT）',
+      exp: '左右の肺が同じように真っ黒で、血管の線がきれいに広がっています。肺のまわりに水（灰色）も、白いモヤモヤもありません。読影では「異常がない」と言いきれることも大事な力です。',
+      normal: true,
+      pts: []
+    }
+  ];
+
+  var spotState = null;
+
+  function startSpot() {
+    var order = SPOT.map(function (_, i) { return i; });
+    spotState = { i: 0, score: 0, order: shuffle(order), answered: false, case: null };
+    $('spotPlay').hidden = false;
+    $('spotResult').hidden = true;
+    renderSpot();
+  }
+
+  function renderSpot() {
+    var c = SPOT[spotState.order[spotState.i]];
+    spotState.case = c;
+    spotState.answered = false;
+    $('sProg').textContent = (spotState.i + 1) + ' / ' + SPOT.length;
+    $('sScore').textContent = spotState.score + '点';
+    $('sBar').style.width = (spotState.i / SPOT.length * 100) + '%';
+    $('sType').textContent = c.type;
+    $('sHint').textContent = c.hint;
+    $('sImage').innerHTML =
+      '<div class="slice-imgwrap spot-wrap" id="sWrap">' +
+        '<img id="sImg" class="slice-img" src="' + IMG_DIR + c.img + '" alt="' + c.type + '"' +
+          ' width="768" height="768" decoding="async">' +
+        '<svg id="sOverlay" class="slice-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>' +
+        '<span class="rl-tag r">R</span><span class="rl-tag l">L</span>' +
+      '</div>';
+    $('sCap').textContent = '異常がある場所をタップ。「ない」と思うなら下のボタン（画面の左が患者さんの右）。';
+    $('sFeedback').hidden = true;
+    $('sNormal').disabled = false;
+  }
+
+  function judgeSpot(tap, byNormal) {
+    if (!spotState || spotState.answered) return;
+    var c = spotState.case;
+    spotState.answered = true;
+
+    var hit = false, nearest = null, nearestD = Infinity;
+    if (c.normal) {
+      hit = !!byNormal;
+    } else if (!byNormal && tap) {
+      for (var i = 0; i < c.pts.length; i++) {
+        var p = c.pts[i];
+        var dx = tap.x - p.x, dy = tap.y - p.y;
+        var d = Math.sqrt(dx * dx + dy * dy) / p.r;
+        if (d < nearestD) { nearestD = d; nearest = p; }
+      }
+      hit = nearestD <= 1;
+    }
+
+    if (hit) spotState.score += 1;
+
+    /* 画像の上に、タップ位置・正解エリア・（外れたら）正解までの線を描く */
+    var col = hit ? 'hit' : 'miss';
+    var s = '';
+    if (tap) {
+      s += '<circle class="spot-pin" cx="' + (tap.x * 1000).toFixed(1) + '" cy="' +
+        (tap.y * 1000).toFixed(1) + '" r="26"/>';
+      s += '<circle class="spot-dot" cx="' + (tap.x * 1000).toFixed(1) + '" cy="' +
+        (tap.y * 1000).toFixed(1) + '" r="5"/>';
+    }
+    if (!c.normal && c.pts) {
+      for (var j = 0; j < c.pts.length; j++) {
+        var q = c.pts[j];
+        s += '<circle class="spot-ans ' + col + '" cx="' + (q.x * 1000).toFixed(1) + '" cy="' +
+          (q.y * 1000).toFixed(1) + '" r="' + (q.r * 1000).toFixed(1) + '"/>';
+      }
+      if (tap && !hit && nearest) {
+        s += '<line class="spot-line" x1="' + (tap.x * 1000).toFixed(1) + '" y1="' +
+          (tap.y * 1000).toFixed(1) + '" x2="' + (nearest.x * 1000).toFixed(1) + '" y2="' +
+          (nearest.y * 1000).toFixed(1) + '"/>';
+      }
+    }
+    $('sOverlay').innerHTML = s;
+    var wrap = $('sWrap');
+    if (wrap) wrap.classList.add('is-done');
+
+    var v = $('sVerdict');
+    if (hit) {
+      v.innerHTML = c.normal
+        ? '<span class="badge-ico">✓</span>正解！ 異常なし、正しく見きわめました'
+        : '<span class="badge-ico">✓</span>正解！（バッチリ！）';
+    } else if (c.normal) {
+      v.innerHTML = '<span class="badge-ico">×</span>惜しい！この画像には異常がありません';
+    } else {
+      v.innerHTML = '<span class="badge-ico">×</span>惜しい！点線の丸が異常の場所です';
+    }
+    v.className = 'verdict ' + (hit ? 'ok' : 'ng');
+    $('sDx').textContent = c.dx;
+    $('sExp').textContent = c.exp;
+    $('sCap').textContent = hit
+      ? '緑の点線の丸＝正解の場所。タップした所（水色の丸）と見くらべてみよう。'
+      : 'オレンジの点線の丸＝正解の場所。次はここを見つけよう。';
+    $('sScore').textContent = spotState.score + '点';
+    $('sNormal').disabled = true;
+    $('sNext').textContent = (spotState.i === SPOT.length - 1) ? '結果を見る' : '次の問題へ';
+    $('sFeedback').hidden = false;
+  }
+
+  function nextSpot() {
+    if (spotState.i >= SPOT.length - 1) { showSpotResult(); return; }
+    spotState.i += 1;
+    renderSpot();
+    var top = $('panel-spot').offsetTop - 10;
+    window.scrollTo(0, Math.max(0, top));
+  }
+
+  function showSpotResult() {
+    var total = SPOT.length;
+    var pct = Math.round(spotState.score / total * 100);
+    $('spotPlay').hidden = true;
+    $('spotResult').hidden = false;
+    $('srScore').textContent = String(spotState.score);
+    $('srTotal').textContent = '/ ' + total;
+    var msg;
+    if (pct === 100) msg = '全問正解！もう「どこがおかしい？」と聞かれたら、自分で指させます。';
+    else if (pct >= 75) msg = 'よく見つけられました。白と黒の“ちがい”に目が慣れてきた証拠です。';
+    else if (pct >= 50) msg = '半分見つけられたら十分。②断面ガイドで向きを確かめると、もっと当たります。';
+    else msg = '最初は見えなくて当然。①白黒くらべで「何が白くて何が黒いか」から思い出そう。';
+    $('srMsg').textContent = msg;
+
+    var best = 0;
+    try { best = Number(localStorage.getItem('radiation_imaging_spot_best') || 0); } catch (e) { best = 0; }
+    if (spotState.score > best) {
+      best = spotState.score;
+      try { localStorage.setItem('radiation_imaging_spot_best', String(best)); } catch (e) { /* ignore */ }
+      $('srBest').textContent = '🎉 自己ベストを更新！ ' + best + ' / ' + total;
+    } else {
+      $('srBest').textContent = '自己ベスト：' + best + ' / ' + total;
+    }
+  }
+
+  /* ============================================================
      タブ
      ============================================================ */
   function showTab(name) {
@@ -682,9 +884,10 @@
       tabs[i].classList.toggle('is-on', on);
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    ['view', 'guide', 'quiz'].forEach(function (n) {
+    ['view', 'guide', 'quiz', 'spot'].forEach(function (n) {
       $('panel-' + n).hidden = (n !== name);
     });
+    if (name === 'spot') preloadSpot();
   }
 
   /* ============================================================
@@ -701,6 +904,16 @@
         im.src = src;
       });
     });
+  }
+
+  function preloadSpot() {
+    for (var i = 0; i < SPOT.length; i++) {
+      var src = IMG_DIR + SPOT[i].img;
+      if (preloaded[src]) continue;
+      preloaded[src] = 1;
+      var im = new Image();
+      im.src = src;
+    }
   }
 
   /* ============================================================
@@ -776,6 +989,32 @@
     $('qNext').addEventListener('click', nextQuestion);
     $('btnRetry').addEventListener('click', startQuiz);
     $('btnToGuide').addEventListener('click', function () {
+      showTab('guide');
+      showGuide('axial');
+      window.scrollTo(0, 0);
+    });
+
+    startSpot();
+
+    $('sImage').addEventListener('click', function (e) {
+      if (!spotState || spotState.answered) return;
+      var wrap = $('sWrap');
+      if (!wrap) return;
+      var r = wrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var fx = (e.clientX - r.left) / r.width;
+      var fy = (e.clientY - r.top) / r.height;
+      if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+      judgeSpot({ x: fx, y: fy }, false);
+    });
+
+    $('sNormal').addEventListener('click', function () {
+      if (!spotState || spotState.answered) return;
+      judgeSpot(null, true);
+    });
+    $('sNext').addEventListener('click', nextSpot);
+    $('srRetry').addEventListener('click', startSpot);
+    $('srGuide').addEventListener('click', function () {
       showTab('guide');
       showGuide('axial');
       window.scrollTo(0, 0);

@@ -33,8 +33,8 @@
 /* ---------- タブ ---------- */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
   padding: 5px;
   margin-bottom: 20px;
   background: #eef2f0;
@@ -43,15 +43,18 @@
 .tab {
   min-width: 0;
   min-height: 42px;
-  padding: 8px 4px;
+  padding: 8px 2px;
   border: none;
   border-radius: 10px;
   background: transparent;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.25;
+  letter-spacing: -.035em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tab.is-on {
   background: var(--card);
@@ -477,6 +480,88 @@
   color: var(--ink-3);
 }
 
+/* ---------- 病気どこだ？クイズ ---------- */
+.spot-card {
+  margin: 0 0 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 13px;
+  background: var(--card);
+}
+.spot-type {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-deep);
+  letter-spacing: .01em;
+}
+.spot-hint {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.spot-viewer { margin-bottom: 10px; }
+.spot-img { max-width: 100%; margin: 0 auto; }
+.spot-wrap { cursor: crosshair; }
+.spot-wrap.is-done { cursor: default; }
+
+.slice-overlay .spot-pin {
+  fill: none;
+  stroke: #6ee7ff;
+  stroke-width: 5;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, .9));
+}
+.slice-overlay .spot-dot {
+  fill: #6ee7ff;
+  stroke: rgba(0, 0, 0, .55);
+  stroke-width: 2;
+}
+.slice-overlay .spot-ans {
+  fill: none;
+  stroke-width: 6;
+  stroke-dasharray: 18 12;
+  animation: spotPulse 1.6s ease-in-out infinite;
+}
+.slice-overlay .spot-ans.hit { stroke: #22c55e; }
+.slice-overlay .spot-ans.miss { stroke: #ff9500; }
+.slice-overlay .spot-line {
+  stroke: #ff9500;
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+}
+@keyframes spotPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+
+.spot-actions { margin: 0 0 4px; }
+.spot-normal {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px dashed #b9d4cc;
+  border-radius: 12px;
+  background: #f4f9f7;
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+.spot-normal:disabled {
+  opacity: .5;
+}
+
+.spot-dx {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--accent-deep);
+  line-height: 1.6;
+}
+
 /* ---------- フッター ---------- */
 .img-foot {
   margin: 30px 0 6px;
@@ -498,7 +583,17 @@
 
 @media (min-width: 480px) {
   .img-title { font-size: 29px; }
-  .tab { font-size: 13.5px; }
+  .tab { font-size: 12.5px; letter-spacing: -.01em; }
   .mode-btn { font-size: 14px; }
   .q-text2 { font-size: 18px; }
+  .spot-hint { font-size: 15.5px; }
+}
+
+/* 幅のせまい端末（360px前後）でもタブ4つを1行で見せる */
+@media (max-width: 379px) {
+  .tab { font-size: 10px; letter-spacing: -.045em; }
+}
+@media (max-width: 339px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab { font-size: 11px; letter-spacing: -.02em; }
 }

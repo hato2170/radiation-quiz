@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>CT・MRI画像の見方｜放射線技師クイズ</title>
-<meta name="description" content="CT・MRI（T1強調・T2強調）の白黒のちがいを、脳と胸の輪切り図で見くらべる。断面の向きとR/Lのルール、読影ミニクイズつき。">
+<meta name="description" content="CT・MRI（T1強調・T2強調）の白黒のちがいを、脳と胸の輪切り図で見くらべる。断面の向きとR/Lのルール、読影ミニクイズ、画像の異常をタップで当てる「病気どこだ？」クイズつき。">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/imaging.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316705f'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3ER%3C/text%3E%3C/svg%3E">
@@ -32,6 +32,7 @@
     <button class="tab is-on" data-tab="view" role="tab" aria-selected="true">① 白黒くらべ</button>
     <button class="tab" data-tab="guide" role="tab" aria-selected="false">② 断面ガイド</button>
     <button class="tab" data-tab="quiz" role="tab" aria-selected="false">③ 読影クイズ</button>
+    <button class="tab" data-tab="spot" role="tab" aria-selected="false">④ 病気どこだ？</button>
   </div>
 
   <!-- ================= ① 白黒比較ビューア ================= -->
@@ -145,6 +146,56 @@
       <div class="actions">
         <button id="btnRetry" class="btn btn-primary">もう一度挑戦</button>
         <button id="btnToGuide" class="btn btn-ghost">② 断面ガイドを見る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ④ 病気どこだ？ ================= -->
+  <section id="panel-spot" class="img-panel" role="tabpanel" aria-label="病気どこだ？" hidden>
+    <h2 class="h2">④ 病気どこだ？</h2>
+    <p class="img-note">本物そっくりのCT・MRI画像を見て、<b>異常（病気）がある場所を直接タップ</b>して当てよう。
+      正解の場所と、なぜそう見えるのかが出ます。</p>
+    <p class="img-note img-note-small">※学習用に作った画像です（実際の患者さんの画像ではありません）。</p>
+
+    <div id="spotPlay">
+      <div class="quiz-head">
+        <span id="sProg" class="quiz-prog">1 / 8</span>
+        <span id="sScore" class="quiz-score2">0点</span>
+      </div>
+      <div class="bar bar-thin q-bar"><i id="sBar" style="width:0%"></i></div>
+
+      <div class="spot-card">
+        <p id="sType" class="spot-type"></p>
+        <p id="sHint" class="spot-hint"></p>
+      </div>
+
+      <figure class="viewer spot-viewer">
+        <div id="sImage" class="slice-box spot-img"></div>
+        <figcaption id="sCap" class="slice-cap">画像をタップして、異常がある場所を指してください。</figcaption>
+      </figure>
+
+      <div class="spot-actions">
+        <button id="sNormal" class="spot-normal">🙅 異常なし（どこにもない）</button>
+      </div>
+
+      <div id="sFeedback" class="feedback" hidden>
+        <div id="sVerdict" class="verdict"></div>
+        <div class="exp">
+          <p id="sDx" class="spot-dx"></p>
+          <p id="sExp" class="exp-text easy"></p>
+        </div>
+        <button id="sNext" class="btn btn-primary">次の問題へ</button>
+      </div>
+    </div>
+
+    <div id="spotResult" class="quiz-result" hidden>
+      <p class="result-label">病気どこだ？クイズ 結果</p>
+      <div class="score"><b id="srScore">0</b><span id="srTotal">/ 8</span></div>
+      <p id="srMsg" class="result-msg"></p>
+      <p id="srBest" class="r-best"></p>
+      <div class="actions">
+        <button id="srRetry" class="btn btn-primary">もう一度挑戦</button>
+        <button id="srGuide" class="btn btn-ghost">② 断面ガイドを見る</button>
       </div>
     </div>
   </section>
