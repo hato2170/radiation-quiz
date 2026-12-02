@@ -127,6 +127,62 @@
   border-radius: 16px;
 }
 .slice-box { width: 100%; }
+
+/* 本物に近いCT・MRI画像＋透明なタップ領域 */
+.slice-imgwrap {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.slice-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.slice-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.slice-overlay .hot {
+  fill: rgba(255, 255, 255, 0);
+  stroke: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.slice-overlay .hot.sel {
+  fill: rgba(255, 149, 0, .12);
+  stroke: #ff9500;
+  stroke-width: 6;
+  stroke-dasharray: 16 11;
+  animation: hotPulse 1.8s ease-in-out infinite;
+}
+@keyframes hotPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+.rl-tag {
+  position: absolute;
+  bottom: 2.2%;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: #f4f4f4;
+  text-shadow: 0 1px 4px #000, 0 0 8px #000;
+  pointer-events: none;
+}
+.rl-tag.r { left: 3%; }
+.rl-tag.l { right: 3%; }
+
+.img-note-small {
+  margin-top: -8px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
 .slice-svg {
   display: block;
   width: 100%;

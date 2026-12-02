@@ -114,7 +114,7 @@
         why: {
           ct: '筋肉や血液は水に近い吸収なので、CTでは中間の灰色。',
           t1: 'T1では灰色。心臓は画面の右寄り（患者さんの左）にあります。',
-          t2: 'T2でも灰色。まわりの肺（黒）との境目で形がわかります。'
+          t2: 'T2では心臓の血の部分がやや明るく、筋肉は灰色。まわりの肺（黒）との境目で形がわかります。'
         }
       },
       fluid: {
@@ -131,110 +131,60 @@
 
   var KIND_LABEL = { brain: '脳の輪切り（横断像）', chest: '胸の輪切り（横断像）' };
 
-  var uid = 0;
-
   /* ============================================================
-     SVG: 脳の横断像
+     本物のCT・MRIに近い学習用画像（assets/imaging/）
      ============================================================ */
-  function brainSVG(m, opt) {
-    var p = PALETTE[m];
-    var out = '<svg class="slice-svg" viewBox="0 0 320 320" role="img" aria-label="脳の横断像（' + MODE_LABEL[m] + '）">';
-    out += '<rect width="320" height="320" fill="#000"/>';
+  var IMG_DIR = 'assets/imaging/';
 
-    out += '<g class="tissue" data-t="fat">' +
-      '<path d="M150 40 L160 12 L170 40 Z" fill="' + p.fat + '"/>' +
-      '<ellipse cx="160" cy="168" rx="142" ry="120" fill="' + p.fat + '"/>' +
-      '</g>';
-
-    out += '<g class="tissue" data-t="bone">' +
-      '<ellipse cx="160" cy="168" rx="130" ry="108" fill="' + p.bone + '"/>' +
-      '</g>';
-
-    out += '<g class="tissue" data-t="brain">' +
-      '<ellipse cx="160" cy="168" rx="119" ry="97" fill="' + p.brain + '"/>' +
-      '</g>';
-
-    out += '<g class="tissue" data-t="csf">' +
-      '<ellipse cx="141" cy="172" rx="11" ry="26" transform="rotate(-16 141 172)" fill="' + p.csf + '"/>' +
-      '<ellipse cx="179" cy="172" rx="11" ry="26" transform="rotate(16 179 172)" fill="' + p.csf + '"/>' +
-      '<rect x="156" y="188" width="8" height="18" rx="4" fill="' + p.csf + '"/>' +
-      '</g>';
-
-    out += '<g class="tissue" data-t="air">' +
-      '<path d="M120 76 l14 -18 11 20 q-13 7 -25 -2 z" fill="' + p.air + '"/>' +
-      '<path d="M175 78 l11 -20 14 18 q-12 9 -25 2 z" fill="' + p.air + '"/>' +
-      '</g>';
-
-    if (opt && opt.hemorrhage) {
-      out += '<g class="tissue" data-t="blood">' +
-        '<path d="M206 103 q17 -12 28 4 q10 17 -6 26 q-18 9 -28 -5 q-7 -15 6 -25 z" fill="' + p.blood + '"/>' +
-        '</g>';
+  var IMAGES = {
+    brain: {
+      ct: { base: 'brain_ct.webp', sample: 'brain_ct_bleed.webp' },
+      t1: { base: 'brain_t1.webp', sample: 'brain_t1_bleed.webp' },
+      t2: { base: 'brain_t2.webp', sample: 'brain_t2_bleed.webp' }
+    },
+    chest: {
+      ct: { base: 'chest_ct.webp', sample: 'chest_ct_effusion.webp' },
+      t1: { base: 'chest_t1.webp', sample: 'chest_t1_effusion.webp' },
+      t2: { base: 'chest_t2.webp', sample: 'chest_t2_effusion.webp' }
     }
+  };
 
-    out += '<text x="14" y="310" fill="#cfcfcf" font-size="13" font-weight="700">R</text>';
-    out += '<text x="306" y="310" fill="#cfcfcf" font-size="13" font-weight="700" text-anchor="end">L</text>';
-    out += '</svg>';
-    return out;
+  /* 同じ断面・同じ構図で CT → T1 → T2 を作っているので、切りかえても位置がずれない */
+  function same(pts) { return { ct: pts, t1: pts, t2: pts }; }
+
+  /* タップ位置（画像の幅・高さに対する割合 0〜1）。画像ごとに白黒の出かたがちがうので CT と MRI で微調整 */
+  var ANCHORS = {
+    brain: {
+      fat:   { ct: [[0.50, 0.070]], t1: [[0.50, 0.082]], t2: [[0.50, 0.082]] },
+      bone:  { ct: [[0.22, 0.35]],  t1: [[0.24, 0.35]],  t2: [[0.24, 0.35]] },
+      brain: same([[0.62, 0.50], [0.35, 0.55]]),
+      csf:   same([[0.44, 0.35], [0.56, 0.40]]),
+      air:   same([[0.50, 0.135]]),
+      blood: same([[0.37, 0.48]])
+    },
+    chest: {
+      fat:   { ct: [[0.13, 0.45]], t1: [[0.08, 0.45]], t2: [[0.08, 0.45]] },
+      bone:  same([[0.20, 0.66], [0.50, 0.67]]),
+      lung:  same([[0.28, 0.45], [0.70, 0.45]]),
+      heart: same([[0.50, 0.40]]),
+      fluid: same([[0.27, 0.70]])
+    }
+  };
+
+  /* タップ領域の大きさ（1000×1000の座標で） */
+  var HOT_R = { fat: 52, bone: 56, brain: 92, csf: 78, air: 64, blood: 86, lung: 104, heart: 84, fluid: 82 };
+
+  function anchorsFor(kind, mode, t) {
+    var a = ANCHORS[kind] && ANCHORS[kind][t];
+    if (!a) return [];
+    return a[mode] || a.ct || [];
   }
 
-  /* ============================================================
-     SVG: 胸の横断像
-     ============================================================ */
-  function chestSVG(m, opt) {
-    var p = PALETTE[m];
-    var id = 'lungclip' + (++uid);
-    var out = '<svg class="slice-svg" viewBox="0 0 320 300" role="img" aria-label="胸の横断像（' + MODE_LABEL[m] + '）">';
-    out += '<rect width="320" height="300" fill="#000"/>';
+  function sampleOn(st) { return st.kind === 'brain' ? !!st.hemorrhage : !!st.effusion; }
 
-    /* 皮下脂肪（体の輪郭） */
-    out += '<g class="tissue" data-t="fat">' +
-      '<ellipse cx="160" cy="148" rx="148" ry="118" fill="' + p.fat + '"/>' +
-      '</g>';
-
-    /* 肋骨（左右）— 胸郭に沿った弧 */
-    out += '<g class="tissue" data-t="bone" fill="none" stroke="' + p.bone + '" stroke-width="7" stroke-linecap="round">' +
-      '<path d="M60 74 Q46 92 44 118"/>' +
-      '<path d="M42 132 Q42 154 50 172"/>' +
-      '<path d="M58 184 Q68 198 80 206"/>' +
-      '<path d="M260 74 Q274 92 276 118"/>' +
-      '<path d="M278 132 Q278 154 270 172"/>' +
-      '<path d="M262 184 Q252 198 240 206"/>' +
-      '</g>';
-
-    /* 肺（空気） */
-    out += '<g class="tissue" data-t="lung">' +
-      '<ellipse cx="105" cy="138" rx="52" ry="78" fill="' + p.lung + '"/>' +
-      '<ellipse cx="215" cy="138" rx="52" ry="78" fill="' + p.lung + '"/>' +
-      '</g>';
-
-    /* 心臓・大動脈 */
-    out += '<g class="tissue" data-t="heart">' +
-      '<ellipse cx="181" cy="156" rx="41" ry="47" fill="' + p.heart + '"/>' +
-      '<circle cx="135" cy="212" r="11" fill="' + p.heart + '"/>' +
-      '</g>';
-
-    /* 背骨 */
-    out += '<g class="tissue" data-t="bone">' +
-      '<rect x="146" y="224" width="28" height="25" rx="6" fill="' + p.bone + '"/>' +
-      '<rect x="157" y="247" width="6" height="11" fill="' + p.bone + '"/>' +
-      '</g>';
-
-    /* 胸水（サンプル） */
-    if (opt && opt.effusion) {
-      out += '<defs><clipPath id="' + id + '"><ellipse cx="105" cy="138" rx="52" ry="78"/></clipPath></defs>';
-      out += '<g class="tissue" data-t="fluid" clip-path="url(#' + id + ')">' +
-        '<ellipse cx="96" cy="238" rx="72" ry="66" fill="' + p.fluid + '"/>' +
-        '</g>';
-    }
-
-    out += '<text x="14" y="292" fill="#cfcfcf" font-size="13" font-weight="700">R</text>';
-    out += '<text x="306" y="292" fill="#cfcfcf" font-size="13" font-weight="700" text-anchor="end">L</text>';
-    out += '</svg>';
-    return out;
-  }
-
-  function sliceSVG(kind, m, opt) {
-    return kind === 'chest' ? chestSVG(m, opt) : brainSVG(m, opt);
+  function srcFor(kind, mode, sample) {
+    var set = IMAGES[kind][mode];
+    return IMG_DIR + (sample ? set.sample : set.base);
   }
 
   /* ============================================================
@@ -335,24 +285,57 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  function viewerOpts(st) {
-    return st.kind === 'brain' ? { hemorrhage: st.hemorrhage } : { effusion: st.effusion };
-  }
-
   function renderViewer() {
-    var box = $('sliceBox');
-    box.innerHTML = sliceSVG(viewState.kind, viewState.mode, viewerOpts(viewState));
-    $('sliceCap').textContent = KIND_LABEL[viewState.kind] + '／' + MODE_LABEL[viewState.mode] +
-      '　※画面の左が患者さんの右';
-    highlightSel();
+    var st = viewState;
+    var sample = sampleOn(st);
+    var label = KIND_LABEL[st.kind] + '／' + MODE_LABEL[st.mode];
+    var extra = '';
+    if (st.kind === 'brain' && sample) extra = '・急性の出血あり';
+    if (st.kind === 'chest' && sample) extra = '・胸水あり';
+    $('sliceBox').innerHTML =
+      '<div class="slice-imgwrap" id="sliceWrap">' +
+        '<img id="sliceImg" class="slice-img" src="' + srcFor(st.kind, st.mode, sample) + '"' +
+          ' alt="' + label + extra + '" width="768" height="768" decoding="async">' +
+        '<svg id="sliceOverlay" class="slice-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>' +
+        '<span class="rl-tag r">R</span><span class="rl-tag l">L</span>' +
+      '</div>';
+    $('sliceCap').textContent = label + extra + '　※画面の左が患者さんの右';
+    drawHotspots();
     renderChips();
   }
 
-  function highlightSel() {
-    var groups = $('sliceBox').querySelectorAll('[data-t]');
-    for (var i = 0; i < groups.length; i++) {
-      groups[i].classList.toggle('sel', groups[i].getAttribute('data-t') === viewState.sel);
+  function drawHotspots() {
+    var st = viewState;
+    var svg = $('sliceOverlay');
+    if (!svg) return;
+    var list = tissueList();
+    var s = '';
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      var pts = anchorsFor(st.kind, st.mode, t);
+      var r = HOT_R[t] || 70;
+      for (var j = 0; j < pts.length; j++) {
+        s += '<circle class="hot' + (st.sel === t ? ' sel' : '') + '" data-t="' + t + '" cx="' +
+          (pts[j][0] * 1000).toFixed(1) + '" cy="' + (pts[j][1] * 1000).toFixed(1) + '" r="' + r + '"/>';
+      }
     }
+    svg.innerHTML = s;
+  }
+
+  function nearestTissue(fx, fy) {
+    var st = viewState;
+    var list = tissueList();
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var pts = anchorsFor(st.kind, st.mode, list[i]);
+      var r = (HOT_R[list[i]] || 70) / 1000;
+      for (var j = 0; j < pts.length; j++) {
+        var dx = fx - pts[j][0], dy = fy - pts[j][1];
+        var d = Math.sqrt(dx * dx + dy * dy) / (r * 1.6);
+        if (d < bestD) { bestD = d; best = list[i]; }
+      }
+    }
+    return best;
   }
 
   function renderChips() {
@@ -381,7 +364,7 @@
     var meta = TISSUE[viewState.kind][t];
     if (!meta) return;
     viewState.sel = t;
-    highlightSel();
+    drawHotspots();
     renderChips();
     var look = meta.looks[viewState.mode];
     $('tissueInfo').innerHTML =
@@ -414,6 +397,7 @@
     $('tissueInfo').innerHTML = '<p class="ti-empty">画像の組織（または下のチップ）をタップすると、色の理由が出ます。</p>';
     updateSampleBtn();
     renderViewer();
+    preloadKind(k);
   }
 
   function updateSampleBtn() {
@@ -583,7 +567,12 @@
     if (img.kind === 'coronal') return coronalGuideSVG();
     if (img.kind === 'sagittal') return sagittalGuideSVG();
     if (img.kind === 'axial') return axialGuideSVG();
-    return sliceSVG(img.kind, img.m, { hemorrhage: !!img.hemorrhage, effusion: !!img.effusion });
+    var sample = img.kind === 'brain' ? !!img.hemorrhage : !!img.effusion;
+    var label = KIND_LABEL[img.kind] + '／' + MODE_LABEL[img.m];
+    return '<div class="slice-imgwrap">' +
+      '<img class="slice-img quiz-photo" src="' + srcFor(img.kind, img.m, sample) + '" alt="' + label + '"' +
+        ' width="768" height="768" decoding="async">' +
+      '<span class="rl-tag r">R</span><span class="rl-tag l">L</span></div>';
   }
 
   function startQuiz() {
@@ -699,6 +688,22 @@
   }
 
   /* ============================================================
+     先読み（切りかえを待たせない）
+     ============================================================ */
+  var preloaded = {};
+  function preloadKind(kind) {
+    ['ct', 't1', 't2'].forEach(function (m) {
+      ['base', 'sample'].forEach(function (k) {
+        var src = IMG_DIR + IMAGES[kind][m][k];
+        if (preloaded[src]) return;
+        preloaded[src] = 1;
+        var im = new Image();
+        im.src = src;
+      });
+    });
+  }
+
+  /* ============================================================
      起動
      ============================================================ */
   function init() {
@@ -707,11 +712,20 @@
     renderCheat();
     showGuide('axial');
     startQuiz();
+    preloadKind(viewState.kind);
 
     $('sliceBox').addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('[data-t]') : null;
-      if (!el) return;
-      selectTissue(el.getAttribute('data-t'));
+      if (el) { selectTissue(el.getAttribute('data-t')); return; }
+      var wrap = $('sliceWrap');
+      if (!wrap) return;
+      var r = wrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var fx = (e.clientX - r.left) / r.width;
+      var fy = (e.clientY - r.top) / r.height;
+      if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+      var t = nearestTissue(fx, fy);
+      if (t) selectTissue(t);
     });
 
     $('chips').addEventListener('click', function (e) {
